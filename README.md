@@ -84,9 +84,11 @@ Small, clear things don't need a workflow: ask any session to add them, and `bac
 
 Want more in a run, such as your full test suites or screenshots before shipping? Ask any session to adapt a workflow with `write-workflow`.
 
+After a few dozen runs, ask any session for a retro. The `retro` skill reads the run folders, finds what keeps going wrong (the same review finding, the same files in conflict, the same note from you at a gate) and proposes a check, a line for your agent docs or a backlog item. It changes nothing until you pick.
+
 ## The skills
 
-Each skill does one step's job. Three are for you to call from the chat.
+Each skill does one step's job. Four are for you to call from the chat.
 
 | | Skill | What it does |
 |---|---|---|
@@ -103,6 +105,7 @@ Each skill does one step's job. Three are for you to call from the chat.
 | **Chat** | `airworthy` | Checks a repo is ready to fly the workflows, once. |
 | | `backlog-add` | Adds an item to the backlog, no workflow needed. |
 | | `write-workflow` | Writes a new workflow with you, or adapts one of these. |
+| | `retro` | Reads back over your finished runs and proposes what would make the next ones go better. |
 
 Cockpit itself teaches your home agent to start and follow runs, so there's nothing to install for that.
 
@@ -116,4 +119,4 @@ It's all plain Markdown and YAML, and Cockpit shows you each skill's text before
 
 ## Licence
 
-MIT, Copyright (c) 2026 Renegade Studios. The preflight, write-spec, to-tickets, implement, diagnose and code-review skills are adapted from [mattpocock/skills](https://github.com/mattpocock/skills), Copyright (c) 2026 Matt Pocock, MIT. His notice is in [LICENSE](LICENSE).
+MIT, Copyright (c) 2026 Renegade Studios. The preflight, write-spec, to-tickets, implement, diagnose, retro and code-review skills are adapted from [mattpocock/skills](https://github.com/mattpocock/skills), Copyright (c) 2026 Matt Pocock, MIT. His notice is in [LICENSE](LICENSE).

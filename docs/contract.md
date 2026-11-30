@@ -76,6 +76,10 @@ No pick, spec or fan-out: every step works on the run's branch in the run worktr
 | Ship (`ship`) | gate | shows `review-code.md` | `gate-ship.md` (engine, on Request changes, read by Implement) | `APPROVE`, `CHANGES`, `REJECT` |
 | Merge (`land`) | `run:` merge the run's branch into `{{run.base}}` (`--no-ff`) and push it | | the step's log (engine) | `PASS`, `FAIL` |
 
+## The retro
+
+The `retro` skill is run from the chat, not by a workflow. It reads the run folders above (never whole transcripts), writes nothing in them, and keeps its own record in `.cockpit/retros/<date>.md`. Its `tally.sh` counts from names the engine and the skills write: a lane folder per ticket, `rounds/<step>-<n>/` (engine: a round's files, copied when a step sends work back, so `review-N` is a ticket sent back and `final-review-N` a Fix round), `resolve.md`, `gate-*.md`, a lane's `note-N.md` (engine: a note the user sent the lane) and `land.log`. Change one of those and change the script.
+
 ## Known limit: the shell steps are copied
 
 A `run:` executes in the run worktree, not in this repo, so it can't call a script file kept here. So each shell step is copied, and a comment above every copy names the others:
