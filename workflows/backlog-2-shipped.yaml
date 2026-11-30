@@ -22,9 +22,12 @@ steps:
         name: Implement
         role: implementer
         skill: cockpit:skill:implement
-        reads: [spec.md, 'tickets/*.md', 'review-*.md']
+        reads: [spec.md, 'tickets/*.md', 'review-*.md', question.md, gate-decide.md]
         writes: [build.md]
+        outcomes: [DONE, BLOCKED]
         prompt: Implement ticket {{item.id}}, {{item.title}}, from `{{run.folder}}/{{item.file}}` and the spec in `{{run.folder}}/spec.md`. Run the tests that cover what you changed. Write what you built to `build.md`.
+        on:
+          BLOCKED: decide
 
       # Correctness per ticket, while the lane's agent has the context; smells wait for the
       # final review, which sees the whole branch.
@@ -34,12 +37,28 @@ steps:
         skill: cockpit:skill:code-review
         prompt: Review ticket {{item.id}}'s change (its lane was cut from `{{run.branch}}`) for correctness against `{{run.folder}}/{{item.file}}` and `{{run.folder}}/spec.md`; write the review to `review-code.md`.
         writes: [review-code.md]
-        outcomes: [PASS, CHANGES]
+        outcomes: [PASS, CHANGES, BLOCKED]
         on:
           PASS: merge
           CHANGES: { to: implement, max: 2 }
+          BLOCKED: decide
 
-      # Review PASS skips Resolve merge. A conflicted merge aborts, so the run worktree stays clean;
+      # Reached only when Implement or Code review reports BLOCKED: the ticket waits on a decision that
+      # is the user's, and the step wrote it to question.md. Every answer goes back to Implement, in the
+      # session it had. Request changes carries the user's words (kept in gate-decide.md); Approve and
+      # Reject arrive as "Owner decision reported APPROVE" or "REJECT", which the implement skill reads.
+      # A blocked round is not a send-back, so it doesn't use up the review's two.
+      decide:
+        name: Owner decision
+        gate: approval
+        shows: question.md
+        prompt: 'Ticket {{item.id}}, {{item.title}}, waits on your decision. Approve takes the recommended answer. Request changes answers in your own words. Reject leaves it undecided and the lane builds what it can without it.'
+        on:
+          APPROVE: implement
+          CHANGES: implement
+          REJECT: implement
+
+      # Review PASS skips Owner decision and Resolve merge. A conflicted merge aborts, so the run worktree stays clean;
       # it loops back once to Resolve merge, which merges the run branch into the lane in the lane's
       # own worktree, then Merge runs again. A second failure opens the loop-limit gate for the user.
       resolve:

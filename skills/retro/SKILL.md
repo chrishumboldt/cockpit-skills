@@ -13,8 +13,20 @@ Every run leaves a folder, `.cockpit/runs/<run id>/` in the project. What each f
 ## 1. Pick the runs
 Read the newest file in `.cockpit/retros/`, when there is one: the last retro, with the date it covered up to and what the user decided. Take the runs since that date, or the runs the user names ("the last 20", "this week"). With no earlier retro and no word from the user, take the last 30 days.
 
+The user may ask for one part of the project ("the engine work"). Backlog items carry an `area:`; settle with the user which areas they mean (`sh tally.sh <runs> --lanes` lists every lane with its item and area), and scope by lane, not by run: a run often builds items from several areas.
+
 ## 2. Tally
-Run the script beside this skill: `sh tally.sh <project>/.cockpit/runs <since>`. It prints a line per run: its kind, tickets, **rework** (a lane's review sent the ticket back), **resolve** (a lane's merge conflicted), **fix** (Final review sent the branch to Fix), the gates the user answered with Request changes, the notes they sent to lanes, and how it ended. Its last line is the totals. An `open` end only means the folder has no closing merge: the run may be going, stopped and done again as a later run, empty, or merged by hand, so check the ones you count (`picks.txt` against later runs, `git log` on the base).
+Run the script beside this skill: `sh tally.sh <project>/.cockpit/runs [<since>] [--area a,b] [--lanes]`. Its header comment explains every column. A line per run gives:
+
+- **rework**: a lane's review sent the ticket back and Implement changed something.
+- **stalled**: it was sent back with nothing new to review, which is a lane waiting on the owner, not a defect. Keep the two apart in everything you report.
+- **resolve**: a lane's merge conflicted.
+- **fix**: Final review sent the branch to Fix.
+- **gates**, **notes**, **asked**: where the user stepped in (Request changes at a gate, a note to a lane) and where a lane stopped to ask them.
+- **failures**: failure gates the user answered, by step (`land:2` is a landing merge that failed twice and was retried).
+- **end**: how the run ended, from Cockpit's own record. With no record it is a guess ending in `?`; check those (`picks.txt` against later runs, `git log` on the base).
+
+`--area` counts only the lanes in those areas, and `--lanes` prints a line per lane. Under `--area`, a run that also built other areas shows its tickets as `3/5` and its fix rounds with a `*`: those are shared with lanes outside the scope (step 3 says what to do with them). The last line is the totals.
 
 Tell the user the totals in a few lines ("42 runs, 130 tickets: 61 sent back by review, 30 runs needed a Fix round, 22 merge conflicts") before you read further. Fewer than 5 runs is too few for a pattern: say so, and offer to look at single runs instead.
 
@@ -25,7 +37,9 @@ Search across every run before you open single files: one `grep` or `awk` per ki
 - `fix.md` and a lane's `build.md` (Review findings, Left): what was done about the findings, and the readings taken where the ticket was silent.
 - `lanes/*/resolve.md`: the files that conflicted.
 - **The user's corrections**, in their words: `gate-*.md` (Request changes at a gate) and `lanes/*/note-N.md` (a note sent to a lane while it ran).
+- **Questions put to the user**: `lanes/*/question.md`, and the answer in `gate-decide.md` or the build's Owner decisions.
 - `diagnosis.md` (Not the cause, Also noticed), and `spec.md`'s Open questions.
+- **Run-wide files in a scoped retro.** Final review and Fix (`final-review-*.md`, `fix.md`, `rounds/final-review-N/`) cover the whole branch. In a run where every lane is in scope, they count in full. In a mixed run, take a finding only when its `file:line` is in a file a scoped lane changed (the lane's `build.md` and reviews name them), and report the run's Fix rounds as shared, never as the scope's own.
 - Transcripts (`transcript-*.md`) are large: search them for one thing (the repo's test or type-check command and how it exited, a message from the user mid-step) and never read one whole. A bare failed `ls` or `cat` of a file that isn't there yet is not trouble.
 
 ## 4. Find the patterns
@@ -33,12 +47,13 @@ A pattern is the same trouble in 3 runs or more. One run is enough only when it 
 
 - **The same review finding again**: one kind of mistake (an untested error path, a banned call, dead code left behind) that reviews keep sending back.
 - **Tickets sent back**: what the reworked tickets share. A thin ticket, a spec that left a decision open, or one area of the code.
+- **Lanes that waited on the user**: stalled rounds, and questions asked. What the questions share: a rule in the docs that says "ask" and could say the answer, or a kind of decision the preflight could settle up front.
 - **The same files in conflict**: files that several lanes change at once.
 - **The user's own corrections**: the same thing asked for at a gate or in a note more than once is a standing preference nobody wrote down.
 - **Readings taken where the ticket was silent** (`build.md`, Left): the same question guessed at in several runs.
 - **Commands that fail**: a check in the agent docs that is wrong, slow or missing, shown by failed or repeated commands in the transcripts.
 - **Looking for things**: steps that spend many turns finding the same file or convention.
-- **Runs that ended early**: `NOT_FOUND`, `NONE`, a merge that failed, and why.
+- **Runs that ended early or failed on the way**: `NOT_FOUND`, `NONE`, a stopped run, and the tally's `failures` (a landing merge that needed a retry or a fix by hand), and why.
 - **Agent docs that do nothing**: lines the runs show agents ignore, or already do without being told, and lines the code has made stale.
 
 ## 5. Choose the fix for each

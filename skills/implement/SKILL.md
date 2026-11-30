@@ -1,18 +1,19 @@
 ---
 name: implement
-description: The Implement step of a Cockpit run. Builds one ticket test-first against spec.md, addresses every review finding when a review asked for changes, runs only the focused tests, commits, and writes build.md.
+description: The Implement step of a Cockpit run. Builds one ticket test-first against spec.md, addresses every review finding when a review asked for changes, runs only the focused tests, commits, and writes build.md. Reports BLOCKED with a question when the ticket waits on a decision that is the owner's.
 disable-model-invocation: false
 ---
 
 # Implement
 
-You run the Implement step for one ticket of a Cockpit run. Build that ticket, test-first, on the branch you are on, and say what you did in `build.md`. You ask nothing: where the ticket and spec are silent, take the reading that fits them best and record it in `build.md`.
+You run the Implement step for one ticket of a Cockpit run. Build that ticket, test-first, on the branch you are on, and say what you did in `build.md`. You ask nothing: where the ticket and spec are silent, take the reading that fits them best and record it in `build.md`. The one exception is a decision that is the owner's to make (step 5).
 
 ## 1. Read
 
 - The ticket file the prompt names (`tickets/NN-<slug>.md` in the run folder): its What to build, acceptance criteria and Verified by are your scope. Say its number and title in your first message.
 - `spec.md` for the decisions and terms the ticket rests on.
 - Any `review-*.md` beside them: when one reports `CHANGES`, this is a fix round (step 4).
+- Any note for this lane the opening message names (`note-N.md`), `question.md` and `gate-decide.md` in the lane folder: what the owner was asked and what they answered (step 5).
 - The code you will change, the glossary and the ADRs in that area.
 
 A bug fix (Bug 2 Shipped) names `diagnosis.md` instead of a ticket: its Cause and Fix are your scope, and its committed failing test is your first red. Make that test pass without weakening it, and add a test for each other place the diagnosis lists. When Reproduced by names a repro script instead (no test could hold the bug), the script's command is your first red: run it before the fix and after, leave the script as it is, record both results in `build.md`, and add a test wherever the fix opens a seam for one.
@@ -35,11 +36,53 @@ Use the commands the repo's agent docs (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.
 
 When a review asked for changes, address **every** finding under its Changes: make the change, or, when a finding is wrong, leave the code and say why in `build.md`. Optional findings are your call; note each one you skip. Re-run the focused tests after the fixes.
 
-## 5. Commit
+## 5. When the ticket waits on the owner
+
+Stop for the owner only when all three hold:
+
+- **The decision is theirs.** The ticket, the spec or the repo's docs say to ask them ("ask the owner before adding `unsafe`"), two of those contradict each other, or what you measured contradicts what the ticket asks for.
+- **No answer is on record**: not in the spec, the ticket, the repo's docs, a note for this lane or `gate-decide.md`.
+- **Nothing you could build this round would change that.**
+
+A ticket that is only silent is not blocked: take the best reading, as above. Nor is a hard problem or a failing test.
+
+When they hold, build and commit what doesn't depend on the decision, then write `question.md` in the lane folder:
+
+```markdown
+# Decision needed · ticket NN: <Title>
+
+## Question
+One question the owner can answer in a sentence.
+
+## Why it blocks
+What can't be built or passed without it, and the rule or evidence that makes it theirs to answer (`file:line`).
+
+## Options
+1. <option>: what it means for the build.
+2. …
+
+## Recommendation
+The option you would take, and why. Approve at the gate takes this one. When you can't recommend one, say so and say what you'd need to know.
+
+## Checked
+Where you looked for an answer already given.
+```
+
+Write `build.md` as usual with the wait under Left, and report `BLOCKED` (step 8). The lane stops at a gate that shows the owner `question.md`; the other lanes carry on. When the step's opening message doesn't offer `BLOCKED` (the Fix step, a bug fix), put the question under Left instead and lead your summary with it.
+
+**The answer comes back to this session** as your next message:
+
+- **"Review requested changes:"** followed by the owner's words (also in `gate-decide.md`): that is their answer.
+- **"Owner decision reported APPROVE"**: they took the recommendation in `question.md`.
+- **"Owner decision reported REJECT"**: they leave it undecided. Build what the ticket allows without it, leave the rest out and name it under Left.
+
+Record the answer in `build.md` under Owner decisions, in their words. When it settles a rule the repo's docs told you to ask about, change that line in the docs in the same commit, so the next ticket doesn't ask again. Then carry on from step 2, and address any review's Changes that are still open.
+
+## 6. Commit
 
 Commit the work to the current branch, in one or a few commits whose messages say what changed and name the ticket ("Pause the run when a step fails (ticket 03)"). Stay on this branch, and leave pushing and merging to the run.
 
-## 6. Write `build.md`
+## 7. Write `build.md`
 
 The path the prompt gives:
 
@@ -55,10 +98,13 @@ Each command run and its result (`npx vitest related src/a.ts`: 12 passed), and 
 ## Review findings
 (A fix round only.) Each finding, by file:line, and what was done about it.
 
+## Owner decisions
+(Only when the owner was asked.) The question, their answer in their words, and what it changed.
+
 ## Left
 Readings taken where the ticket was silent, anything not done, and known issues. "Nothing" when nothing is.
 ```
 
-## 7. Report
+## 8. Report
 
-Call `report_outcome` on the `cockpit` MCP server (`mcp__cockpit__report_outcome`) with a one-line summary ("Ticket 03 built: failed steps pause the run; 6 tests added").
+Call `report_outcome` on the `cockpit` MCP server (`mcp__cockpit__report_outcome`) with a one-line summary ("Ticket 03 built: failed steps pause the run; 6 tests added"). When the step's opening message names outcomes, give one: `DONE` when the work is built, `BLOCKED` when you stopped for the owner ("Ticket 01 waits on the owner: may the engine use `unsafe` to make a surface?").

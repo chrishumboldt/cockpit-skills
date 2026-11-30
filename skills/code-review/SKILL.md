@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: A review step of a Cockpit run. Reviews a change in one of two modes the step prompt picks, correctness against the spec and ticket or code smells only, writes the review file the prompt names and reports PASS or CHANGES.
+description: A review step of a Cockpit run. Reviews a change in one of two modes the step prompt picks, correctness against the spec and ticket or code smells only, writes the review file the prompt names and reports PASS or CHANGES, or BLOCKED when only the owner's decision stands between the change and a pass.
 disable-model-invocation: false
 ---
 
@@ -38,11 +38,45 @@ Note the range and the commit list; the review names them.
 
 When the step reviews a fix round, an earlier review's findings come first: check each one was addressed.
 
+**When the change waits on the owner.** Another Implement round is the wrong answer to a question only the owner can settle. Report `BLOCKED`, not `CHANGES`, when all three hold:
+
+- **The decision is theirs.** The ticket, the spec or the repo's docs say to ask them, two of those contradict each other, or what was measured contradicts what the ticket asks for.
+- **No answer is on record**: not in the spec, the ticket, the repo's docs, a note for this lane (`note-N.md`), `gate-decide.md`, or Owner decisions in `build.md`.
+- **Another Implement round can't change the outcome** until it is answered. An empty change whose `build.md` says it waits on the owner is this case; "Nothing to review" is not the finding.
+
+Check the blocker holds before you pass it on (the rule is where the build says, the dependency does need what it claims). Then write `question.md` in the lane folder, starting from the build's own question and options when `build.md` has them:
+
+```markdown
+# Decision needed · ticket NN: <Title>
+
+## Question
+One question the owner can answer in a sentence.
+
+## Why it blocks
+What can't be built or passed without it, and the rule or evidence that makes it theirs to answer (`file:line`).
+
+## Options
+1. <option>: what it means for the build.
+2. …
+
+## Recommendation
+The option you would take, and why. Approve at the gate takes this one. When you can't recommend one, say so and say what you'd need to know.
+
+## Checked
+Where you looked for an answer already given.
+```
+
+Changes an Implement round can still make go under Changes as usual; the owner's answer and the review reach Implement together.
+
+An answered question is settled. When `gate-decide.md` or Owner decisions in `build.md` holds the answer, review the change against it; a part the owner chose to leave undecided, and the build left out and named under Left, is not a finding. Report `BLOCKED` again only for a new question.
+
+When the step's opening message doesn't offer `BLOCKED` (a final review, a bug fix), report `CHANGES` and put the question first under Changes.
+
 **Checks you run.** Run only the focused checks the repo's agent docs name for a change (the type check and the tests related to the changed files), never a whole suite; the build step has run what it needed, and `build.md` says what. Run each check in the foreground and wait for it. The review ends in the turn it starts: write the file and report before you stop, and never end a turn to wait on work in the background, since a step ends with its turn.
 
 ## 4. Write the review
 
-Write the file the prompt names. Its first line is the outcome, exactly `OUTCOME: PASS` or `OUTCOME: CHANGES`, with nothing before it:
+Write the file the prompt names. Its first line is the outcome, exactly `OUTCOME: PASS`, `OUTCOME: CHANGES` or `OUTCOME: BLOCKED`, with nothing before it:
 
 ```markdown
 OUTCOME: CHANGES
@@ -63,8 +97,8 @@ Mode: correctness (or smells). Range: `<base>..<head>`, <n> commits. Against: `<
 
 Every finding gives the file and line, the problem and what to change. **Changes** holds what must change before this ships; **Optional** what would be better but needn't block. Leave a section out when it is empty.
 
-The outcome is `CHANGES` when Changes has any finding, else `PASS`.
+The outcome is `BLOCKED` when the change waits on the owner (the review then has a `## Waiting on the owner` section above Changes: the question in one line, and `question.md`). Otherwise it is `CHANGES` when Changes has any finding, else `PASS`.
 
 ## 5. Report
 
-Call `submit_artifact` on the `cockpit` MCP server with kind `review` and the review's path, then `report_outcome` (`mcp__cockpit__report_outcome`) with `PASS` or `CHANGES`, matching the file's first line, and a one-line summary ("2 changes: a missed edge case and an untested error path").
+Call `submit_artifact` on the `cockpit` MCP server with kind `review` and the review's path, then `report_outcome` (`mcp__cockpit__report_outcome`) with `PASS`, `CHANGES` or `BLOCKED`, matching the file's first line, and a one-line summary ("2 changes: a missed edge case and an untested error path"; "Waits on the owner: may the engine use `unsafe` to make a surface?").
