@@ -1,4 +1,4 @@
-# Bug 2 Shipped: a bug reproduced with a failing test, diagnosed to its cause, fixed, reviewed, then merged into the base.
+# Bug 2 Shipped: a bug reproduced with a failing test (a repro script when no test can hold it), diagnosed to its cause, fixed, reviewed, then merged into the base.
 name: Bug 2 Shipped
 description: Reproduce a bug with a failing test and find its cause, fix it, review the fix, then merge it into the base branch.
 
@@ -8,9 +8,10 @@ steps:
     role: planner
     skill: cockpit:skill:diagnose
     interactive: true
+    # The repro script isn't listed: the engine tells the step to write everything named here, and most bugs get a test instead.
     writes: [diagnosis.md]
     outcomes: [FOUND, NOT_FOUND]
-    prompt: Reproduce the bug with a failing test, find its cause, commit the test on `{{run.branch}}` and write the diagnosis to `{{run.folder}}/diagnosis.md`.
+    prompt: Reproduce the bug, find its cause, commit the failing test on `{{run.branch}}` (when no test can hold the bug, save the repro script as `{{run.folder}}/repro.<ext>` instead) and write the diagnosis to `{{run.folder}}/diagnosis.md`.
     on:
       NOT_FOUND: end
 
@@ -18,9 +19,9 @@ steps:
     name: Implement
     role: implementer
     skill: cockpit:skill:implement
-    reads: [diagnosis.md, 'review-*.md', gate-ship.md]
+    reads: [diagnosis.md, 'repro.*', 'review-*.md', gate-ship.md]
     writes: [build.md]
-    prompt: Fix the bug in `{{run.folder}}/diagnosis.md` on `{{run.branch}}`. Its failing test is your first red; make it pass without weakening it. When they exist, address `{{run.folder}}/review-code.md` and the user's notes in `{{run.folder}}/gate-ship.md`. Write what you did to `{{run.folder}}/build.md`.
+    prompt: Fix the bug in `{{run.folder}}/diagnosis.md` on `{{run.branch}}`. Its failing test (or the repro script it names) is your first red; make it pass without weakening it. When they exist, address `{{run.folder}}/review-code.md` and the user's notes in `{{run.folder}}/gate-ship.md`. Write what you did to `{{run.folder}}/build.md`.
 
   review:
     name: Code review

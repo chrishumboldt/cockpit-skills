@@ -70,9 +70,9 @@ No pick, spec or fan-out: every step works on the run's branch in the run worktr
 
 | Step (id) | Skill | Reads | Writes | Outcomes |
 |---|---|---|---|---|
-| Diagnose (`diagnose`) | `diagnose`, interactive | `transcript-diagnose.md` (engine: the home chat, when passed), the repo's agent docs and code | `diagnosis.md`: Bug, Reproduced by, Cause, Fix, Not the cause; the failing test, committed alone on the run's branch | `FOUND`, `NOT_FOUND` (ends the run) |
-| Implement (`implement`) | `implement` | `diagnosis.md`, `review-*.md`, `gate-ship.md` (engine, after Ship's Request changes) | `build.md`; commits on the run's branch | none (summary only) |
-| Code review (`review`) | `code-review`, correctness against `diagnosis.md` | `diagnosis.md`, the run branch's diff | `review-code.md` | `PASS`, `CHANGES` (to Implement, at most twice) |
+| Diagnose (`diagnose`) | `diagnose`, interactive | `transcript-diagnose.md` (engine: the home chat, when passed), the repo's agent docs and code | `diagnosis.md`: Bug, Reproduced by, Cause, Fix, Not the cause, Also noticed (when there is any); the failing test, committed alone on the run's branch, or `repro.<ext>` in the run folder when no test can hold the bug | `FOUND`, `NOT_FOUND` (ends the run) |
+| Implement (`implement`) | `implement` | `diagnosis.md`, `repro.*` (when Diagnose wrote one), `review-*.md`, `gate-ship.md` (engine, after Ship's Request changes) | `build.md`; commits on the run's branch | none (summary only) |
+| Code review (`review`) | `code-review`, correctness against `diagnosis.md` | `diagnosis.md`, `repro.*` (when Diagnose wrote one), the run branch's diff | `review-code.md` | `PASS`, `CHANGES` (to Implement, at most twice) |
 | Ship (`ship`) | gate | shows `review-code.md` | `gate-ship.md` (engine, on Request changes, read by Implement) | `APPROVE`, `CHANGES`, `REJECT` |
 | Merge (`land`) | `run:` merge the run's branch into `{{run.base}}` (`--no-ff`) and push it | | the step's log (engine) | `PASS`, `FAIL` |
 

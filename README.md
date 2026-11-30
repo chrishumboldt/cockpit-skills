@@ -76,9 +76,9 @@ Small, clear things don't need a workflow: ask any session to add them, and `bac
 
 `/cockpit:workflow:bug-2-shipped`, then the bug in the Start run card. Proves it before it fixes it.
 
-1. **Diagnose**: asks how to make it happen, reproduces it with a failing test, finds the root cause and commits the test. If it can't reproduce the bug, it says what would help and stops rather than guessing.
+1. **Diagnose**: asks how to make it happen, reproduces it with a failing test, finds the root cause and commits the test. A bug no test can hold gets a repro script in the run folder instead. If it can't reproduce the bug, it says what would help and stops rather than guessing.
 2. **Implement**: makes that test pass, at the cause.
-3. **Code review**: checks the cause is gone, not just the symptom, and that the test failed before the fix.
+3. **Code review**: checks the cause is gone, not just the symptom, and that the test (or the repro script) failed before the fix.
 4. **Ship**: **you**.
 5. **Merge**: merges the fix into your branch and pushes.
 
@@ -97,7 +97,7 @@ Each skill does one step's job. Three are for you to call from the chat.
 | | `backlog-items` | Splits a spec into backlog items. |
 | | `backlog-pick` | Asks which ready items to build and turns them into tickets. |
 | **Build** | `implement` | Builds one ticket test-first, or fixes a diagnosed bug. |
-| | `diagnose` | Reproduces a bug with a failing test and finds its root cause. |
+| | `diagnose` | Reproduces a bug with a failing test, or a script when no test can, and finds its root cause. |
 | | `resolve-merge` | Re-merges a lane after a conflict, keeping both sides. |
 | **Review** | `code-review` | Reviews a change for correctness, or for smells only. |
 | **Chat** | `airworthy` | Checks a repo is ready to fly the workflows, once. |
@@ -116,4 +116,4 @@ It's all plain Markdown and YAML, and Cockpit shows you each skill's text before
 
 ## Licence
 
-MIT, Copyright (c) 2026 Renegade Studios. The preflight, write-spec, to-tickets, implement and code-review skills are adapted from [mattpocock/skills](https://github.com/mattpocock/skills), Copyright (c) 2026 Matt Pocock, MIT. His notice is in [LICENSE](LICENSE).
+MIT, Copyright (c) 2026 Renegade Studios. The preflight, write-spec, to-tickets, implement, diagnose and code-review skills are adapted from [mattpocock/skills](https://github.com/mattpocock/skills), Copyright (c) 2026 Matt Pocock, MIT. His notice is in [LICENSE](LICENSE).

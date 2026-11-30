@@ -24,8 +24,8 @@ SOFTWARE.
 
 Portions adapted from mattpocock/skills (https://github.com/mattpocock/skills),
 Copyright (c) 2026 Matt Pocock, MIT. The preflight, write-spec, to-tickets,
-implement and code-review skills (with implement/tdd.md and
-code-review/smells.md) are reworded from skills in that repository.
+implement, diagnose and code-review skills (with implement/tdd.md, diagnose/loops.md
+and code-review/smells.md) are reworded from skills in that repository.
 His notice:
 
 MIT License
