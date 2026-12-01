@@ -32,6 +32,8 @@ When the slice is green, tidy what you wrote (names, duplication, a function gro
 
 Use the commands the repo's agent docs (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`) name; when they name none, the ones its manifest and CI use. Run the type checker, if the language has one, then only the tests for what you touched: the test files you wrote or changed, the tests the runner relates to the files you changed (`vitest related <files>`, `go test ./pkg/...`, `pytest tests/test_x.py`), and the end-to-end tests that cover the behaviour. Never run a whole suite. Cap the workers on anything that fans out, at the limits the agent docs give (`VITEST_MAX_WORKERS=4`, Playwright `--workers=2` when they give none). Every acceptance criterion is checked by a test or by hand before you finish.
 
+Run every check in the foreground and wait for it. Give a slow one a longer time limit; never put it in the background, and never start a loop or a watcher to wait for it. Background work hides load from the machine's limits, and a step ends with its turn, so a turn ended to wait on it can end the step with the work unfinished.
+
 ## 4. A fix round
 
 When a review asked for changes, address **every** finding under its Changes: make the change, or, when a finding is wrong, leave the code and say why in `build.md`. Optional findings are your call; note each one you skip. Re-run the focused tests after the fixes.
