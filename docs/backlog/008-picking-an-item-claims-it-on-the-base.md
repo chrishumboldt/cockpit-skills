@@ -1,9 +1,10 @@
 ---
-status: ready
+status: done
 kind: feature
 area: workflows
 blockedBy: [007]
 added: 2026-12-07
+done: 2026-12-07
 ---
 
 # 008 · Picking an item claims it on the base

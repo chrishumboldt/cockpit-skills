@@ -1,8 +1,9 @@
 ---
-status: ready
+status: done
 kind: bug
 area: workflows
 added: 2026-12-07
+done: 2026-12-07
 ---
 
 # 007 · Land gives backlog items their final numbers
