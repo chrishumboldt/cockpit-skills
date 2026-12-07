@@ -13,7 +13,7 @@ Every run leaves a folder, `.cockpit/runs/<run id>/` in the project. What each f
 ## 1. Pick the runs
 Read the newest file in `.cockpit/retros/`, when there is one: the last retro, with the date it covered up to and what the user decided. Take the runs since that date, or the runs the user names ("the last 20", "this week"). With no earlier retro and no word from the user, take the last 30 days.
 
-The user may ask for one part of the project ("the engine work"). Backlog items carry an `area:`; settle with the user which areas they mean (`sh tally.sh <runs> --lanes` lists every lane with its item and area), and scope by lane, not by run: a run often builds items from several areas.
+The user may ask for one part of the project ("the engine work"). An item that is `status: building` is claimed by a run and not done. Backlog items carry an `area:`; settle with the user which areas they mean (`sh tally.sh <runs> --lanes` lists every lane with its item and area), and scope by lane, not by run: a run often builds items from several areas.
 
 ## 2. Tally
 Run the script beside this skill: `sh tally.sh <project>/.cockpit/runs [<since>] [--area a,b] [--lanes]`. Its header comment explains every column. A line per run gives:

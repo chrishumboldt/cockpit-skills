@@ -53,7 +53,7 @@ Steps marked **you** are gates: you approve, ask for changes, or stop the run.
 4. **Review spec**: **you**.
 5. **Write backlog items**: splits the spec into small end-to-end items, each naming what blocks it (`blockedBy`) and what else it needs (`needs`).
 6. **Approve items**: **you**.
-7. **Add to backlog**: merges the items into your branch and pushes it.
+7. **Add to backlog**: merges the items into your branch and pushes it. An item number someone else took in the meantime is moved to the next free one.
 
 Small, clear things don't need a workflow: ask any session to add them, and `backlog-add` files the item.
 
@@ -61,16 +61,16 @@ Small, clear things don't need a workflow: ask any session to add them, and `bac
 
 `/cockpit:workflow:backlog-2-shipped`. Builds what's ready.
 
-1. **Pick items**: lists the ready items and asks which to build, flagging blockers and stale items.
+1. **Pick items**: lists the ready items on your branch as it is on the remote and asks which to build, flagging blockers and stale items, then marks them `building` there with your name, so nobody else picks them.
 2. **Implement**: each item is built test-first on its own branch, reviewed, fixed if needed and merged into the run's branch. Items that don't block each other build at the same time. An item that turns on a decision only you can make stops at **Owner decision** (**you**) with the question, the options and a recommendation, and builds on from your answer.
 3. **Final review**: the whole branch, for correctness and for smells.
 4. **Fix**: what Final review or you asked for, then Final review looks again.
 5. **Ship**: **you**.
-6. **Merge**: merges into your branch, marks the items `done` and pushes.
+6. **Merge**: merges into your branch, marks the items `done` and pushes. Rejecting at Ship puts them back to `ready` instead. A claim a crashed run left behind can be taken over: ask Pick items for it by number.
 
 ### Idea 2 Shipped
 
-`/cockpit:workflow:idea-2-shipped`, then the idea in the Start run card. Idea 2 Backlog's first six steps, then Backlog 2 Shipped's build on exactly those items: from an idea to merged code in one run, with the items in the backlog marked `done` as its record.
+`/cockpit:workflow:idea-2-shipped`, then the idea in the Start run card. Idea 2 Backlog's seven steps, so the items are on your branch with their final numbers, then Backlog 2 Shipped's build on exactly those items: from an idea to merged code in one run, with the items in the backlog marked `done` as its record.
 
 ### Bug 2 Shipped
 
