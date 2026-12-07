@@ -144,12 +144,15 @@ steps:
       set -e
       branch=$1 base=$2 picks=$3
       today=$(date +%F)
+      # A failed land leaves the worktree on the run branch, so Retry starts clean.
+      trap "git checkout -q $branch" EXIT
       # Main may move while this merges (another session pushing): fetch, merge, mark and push again.
       # Items are marked on the merged tree, so one filed or edited on the base since the branch was cut is there too.
       for try in 1 2 3; do
         git fetch -q origin "$base"
         git checkout -q --detach "origin/$base"
-        git merge --no-ff --no-edit -m "Merge $branch into $base" "$branch"
+        git merge --no-ff --no-edit -m "Merge $branch into $base" "$branch" ||
+          { echo "Conflicts merging $branch into $base:"; git diff --name-only --diff-filter=U; git merge --abort; exit 1; }
         marked= missed=
         while read -r f; do
           [ -n "$f" ] || continue
@@ -165,7 +168,7 @@ steps:
           marked="$marked $n"
         done < "$picks"
         git add -u docs/backlog
-        git diff --cached --quiet || git commit -q -m "Backlog: mark$marked done"
+        git diff --cached --quiet || git commit -q -m "Backlog: mark$marked done" || { git checkout -q HEAD -- docs/backlog; exit 1; }
         if git push -q origin "HEAD:$base"; then break; fi
         [ "$try" = 3 ] && exit 1
         echo "$base moved while merging; trying again" >&2

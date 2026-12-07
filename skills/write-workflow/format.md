@@ -36,10 +36,12 @@ steps:
   # Merges the run's branch into the base and pushes it.
   land:
     name: Merge
-    run: sh -c 'git fetch -q origin "$2" && git checkout -q --detach "origin/$2" && git merge --no-ff --no-edit "$1" && git push -q origin "HEAD:$2"' sh {{run.branch}} {{run.base}}
+    run: sh -c 'git fetch -q origin "$2" && git checkout -q --detach "origin/$2" || exit 1; git merge --no-ff --no-edit "$1" && git push -q origin "HEAD:$2"; s=$?; git merge --abort 2>/dev/null; git checkout -q "$1"; exit $s' sh {{run.branch}} {{run.base}}
 ```
 
-A workflow that lands new backlog items settles their numbers in that `run:` step: a number is only real once it is on the base. Copy Add to backlog from the `cockpit` package's Idea 2 Backlog, which renumbers the branch's items when the base has taken a number, in place of the plain merge above. Idea 2 Shipped also runs it right after Approve items, with `{{run.folder}}` as a third argument so its tickets are renumbered too; its closing Merge, once the build is shipped, is the one that marks items done and renumbers nothing.
+A `run:` step that merges into the base cleans up when it fails, so Retry really retries: abort a merge that conflicts and check the run's branch out again, as above. Its log should name the conflicted files, which git's own `CONFLICT` lines do.
+
+A workflow that lands new backlog items settles their numbers in that `run:` step: a number is only real once it is on the base. Copy Add to backlog from the `cockpit` package's Idea 2 Backlog, which renumbers the branch's items when the base has taken a number, in place of the plain merge above. It also stops, merging nothing, when the base already has an item with the same slug or a different spec at the same path, and leaves the user to drop or rename the copy of the run. Idea 2 Shipped also runs it right after Approve items, with `{{run.folder}}` as a third argument so its tickets are renumbered too; its closing Merge, once the build is shipped, is the one that marks items done and renumbers nothing.
 
 A workflow that builds backlog items claims them on the base (`status: building` and a `claim` line): `cockpit:skill:backlog-pick` does it, and Add to backlog does it when given `{{run.folder}}`. Copy with it what lets the claim go: Merge drops the `claim` line as it marks an item done; a gate's `REJECT` routes to a Release items step instead of `end`, which sits last, with `on: { PASS: end }` on Merge so a landed run never reaches it; and Merge's `on_stop` releases too. A run that ends any other way keeps its claim until someone takes it over in Pick items.
 

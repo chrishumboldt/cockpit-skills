@@ -67,7 +67,8 @@ steps:
       branch=$1 base=$2 folder=$3
       items="^docs/backlog/[0-9]+-[^/]*[.]md$"
       tmp=$(mktemp -d)
-      trap "rm -rf $tmp" EXIT
+      # A failed land leaves the worktree on the run branch, so Retry starts clean.
+      trap "rm -rf $tmp; git checkout -q $branch" EXIT
       # From the item numbers taken on the base (-v taken) and the item files the branch adds (input, in order):
       # when any number is taken, a line "old new oldfile newfile" for each added item.
       cat > "$tmp/map.awk" <<\EOF
@@ -107,7 +108,25 @@ steps:
         git checkout -q "$branch"
         # A number is only settled once it is on the base: when one the branch adds is taken there, renumber its items.
         added=$(git diff --no-renames --name-only --diff-filter=A "origin/$base...HEAD" -- docs/backlog | grep -E "$items" | sed "s,.*/,," | sort -n)
-        taken=$(git ls-tree --name-only "origin/$base" docs/backlog/ | grep -E "$items" | sed "s,.*/,,; s/-.*//")
+        onbase=$(git ls-tree --name-only "origin/$base" docs/backlog/ | grep -E "$items" | sed "s,.*/,,")
+        # A slug the base already has is most likely the same idea filed twice, and renumbering it would make two copies: stop and ask.
+        clash=
+        for a in $added; do
+          for b in $onbase; do
+            [ "${a#*-}" != "${b#*-}" ] || { echo "$a here and $b on $base look like the same item"; clash=1; }
+          done
+        done
+        for f in $(git diff --no-renames --name-only --diff-filter=A "origin/$base...HEAD" -- docs/backlog/specs); do
+          git cat-file -e "origin/$base:$f" 2>/dev/null || continue
+          git diff --quiet HEAD "origin/$base" -- "$f" || { echo "$f here and $f on $base look like the same spec"; clash=1; }
+        done
+        if [ -n "$clash" ]; then
+          echo "Nothing was merged. Drop the copy of this run, or rename it when the two really differ (with what names it: blockedBy, spec: and the spec list)."
+          echo "Commit that on $branch in $(pwd), then Retry."
+          [ -z "$folder" ] || echo "Change picks.txt, tickets.json, tickets.md and tickets/ in $folder to match."
+          exit 1
+        fi
+        taken=$(echo "$onbase" | sed "s/-.*//")
         echo "$added" | awk -v taken="$(echo $taken)" -f "$tmp/map.awk" > "$tmp/map"
         if [ -s "$tmp/map" ]; then
           while read -r old new from to; do
@@ -135,7 +154,8 @@ steps:
           git diff --cached --quiet || git commit -q --no-verify -m "Backlog: claim the items of run $(basename "$folder")"
         fi
         git checkout -q --detach "origin/$base"
-        git merge --no-ff --no-edit -m "Merge $branch into $base" "$branch"
+        git merge --no-ff --no-edit -m "Merge $branch into $base" "$branch" ||
+          { echo "Conflicts merging $branch into $base:"; git diff --name-only --diff-filter=U; git merge --abort; exit 1; }
         if git push -q origin "HEAD:$base"; then break; fi
         [ "$try" = 3 ] && exit 1
         echo "$base moved while merging; trying again" >&2
