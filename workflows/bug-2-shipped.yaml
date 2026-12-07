@@ -48,11 +48,14 @@ steps:
       sh -c '
       set -e
       branch=$1 base=$2
+      # A failed land leaves the worktree on the run branch, so Retry starts clean.
+      trap "git checkout -q $branch" EXIT
       # The base may move while this merges (another session pushing): fetch, merge and push again.
       for try in 1 2 3; do
         git fetch -q origin "$base"
         git checkout -q --detach "origin/$base"
-        git merge --no-ff --no-edit -m "Merge $branch into $base" "$branch"
+        git merge --no-ff --no-edit -m "Merge $branch into $base" "$branch" ||
+          { echo "Conflicts merging $branch into $base:"; git diff --name-only --diff-filter=U; git merge --abort; exit 1; }
         if git push -q origin "HEAD:$base"; then break; fi
         [ "$try" = 3 ] && exit 1
         echo "$base moved while merging; trying again" >&2
