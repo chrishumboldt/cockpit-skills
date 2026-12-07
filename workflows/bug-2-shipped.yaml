@@ -42,7 +42,6 @@ steps:
       CHANGES: implement
       REJECT: end
 
-  # The same as Add to backlog in idea-2-backlog.yaml: change both.
   land:
     name: Merge
     run: |-

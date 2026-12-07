@@ -27,7 +27,7 @@ git -C "$tmp" push -q origin "HEAD:$base"
 git worktree remove "$tmp"
 ```
 
-The base is the branch the checkout is on, not the remote's default: a project checked out on `beta` files to `beta`. Number from the highest item on the fetched base, and check the number is still free right before you commit (`git -C "$tmp" ls-tree --name-only HEAD docs/backlog/`): other sessions add items too. If the push is refused because the base moved, fetch, rebase the one commit, check the number again (renumber the file and its heading if it was taken) and push again.
+The base is the branch the checkout is on, not the remote's default: a project checked out on `beta` files to `beta`. Number from the highest item on the fetched base, and check the number is still free right before you commit (`git -C "$tmp" ls-tree --name-only HEAD docs/backlog/`): other sessions add items too. If the push is refused because the base moved, fetch, rebase the one commit (`git -C "$tmp" rebase "origin/$base"`), check the numbers again and push again. When a number was taken, renumber your items to the next free ones, in their order: each file's name and `# NNN · Title` heading, every `blockedBy` and mention between the items you are adding, and the commit message (`git -C "$tmp" commit --amend`). Items already on the base keep their numbers. If the rebase stops on a conflict, don't resolve it by hand: `git -C "$tmp" rebase --abort`, `git -C "$tmp" reset -q --hard "origin/$base"`, then write your items again on that tree with free numbers, keeping what the base has (its `README.md` too), commit and push.
 
 ## 4. Say what you added
 One line per item: its number, title, status, and `blockedBy` / `needs` when set.

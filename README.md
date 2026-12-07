@@ -53,7 +53,7 @@ Steps marked **you** are gates: you approve, ask for changes, or stop the run.
 4. **Review spec**: **you**.
 5. **Write backlog items**: splits the spec into small end-to-end items, each naming what blocks it (`blockedBy`) and what else it needs (`needs`).
 6. **Approve items**: **you**.
-7. **Add to backlog**: merges the items into your branch and pushes it.
+7. **Add to backlog**: merges the items into your branch and pushes it. An item number someone else took in the meantime is moved to the next free one.
 
 Small, clear things don't need a workflow: ask any session to add them, and `backlog-add` files the item.
 
@@ -70,7 +70,7 @@ Small, clear things don't need a workflow: ask any session to add them, and `bac
 
 ### Idea 2 Shipped
 
-`/cockpit:workflow:idea-2-shipped`, then the idea in the Start run card. Idea 2 Backlog's first six steps, then Backlog 2 Shipped's build on exactly those items: from an idea to merged code in one run, with the items in the backlog marked `done` as its record.
+`/cockpit:workflow:idea-2-shipped`, then the idea in the Start run card. Idea 2 Backlog's seven steps, so the items are on your branch with their final numbers, then Backlog 2 Shipped's build on exactly those items: from an idea to merged code in one run, with the items in the backlog marked `done` as its record.
 
 ### Bug 2 Shipped
 

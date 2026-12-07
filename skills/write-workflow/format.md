@@ -39,6 +39,8 @@ steps:
     run: sh -c 'git fetch -q origin "$2" && git checkout -q --detach "origin/$2" && git merge --no-ff --no-edit "$1" && git push -q origin "HEAD:$2"' sh {{run.branch}} {{run.base}}
 ```
 
+A workflow that lands new backlog items settles their numbers in that `run:` step: a number is only real once it is on the base. Copy Add to backlog from the `cockpit` package's Idea 2 Backlog, which renumbers the branch's items when the base has taken a number, in place of the plain merge above. Idea 2 Shipped also runs it right after Approve items, with `{{run.folder}}` as a third argument so its tickets are renumbered too; its closing Merge, once the build is shipped, is the one that marks items done and renumbers nothing.
+
 ## Order and routing
 - Steps run in document order. Each flows to the next unless its outcome is routed.
 - `on:` maps an outcome to a later step (a skip) or an earlier one (a loop). A loop from an agent step or a group needs `max:` (`{ to: build, max: 2 }`); a route out of a gate doesn't. Hitting `max` raises a gate.
