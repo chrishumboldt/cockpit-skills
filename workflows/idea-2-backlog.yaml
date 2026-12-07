@@ -88,7 +88,7 @@ steps:
         done = ""; rest = $0
         while (match(rest, /[0-9]+/)) {
           done = done substr(rest, 1, RSTART - 1); n = substr(rest, RSTART, RLENGTH); rest = substr(rest, RSTART + RLENGTH)
-          if ((n in new) && (index(n rest, name[n]) == 1 || index(rest, " ·") == 1 || done ~ /"item" *: *"$/ || done ~ /[Bb]locked ?[Bb]y:[* ]*[[]?([0-9]+, *)*$/ || done ~ /(^|[^A-Za-z])[Ii]tems? ([0-9]+(, | and | to ))*$/))
+          if ((n in new) && (index(n rest, name[n]) == 1 || index(rest, " ·") == 1 || done ~ /"item" *: *"$/ || done ~ /[Bb]locked ?[Bb]y:[* ]*([[] *)?([0-9]+(, *|,? and ))*$/ || done ~ /(^|[^A-Za-z])[Ii]tems? ([0-9]+(, *|,? and | to ))*$/))
             done = done new[n]
           else
             done = done n
