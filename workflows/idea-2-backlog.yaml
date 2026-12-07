@@ -123,6 +123,17 @@ steps:
             for f in "$folder/picks.txt" "$folder/tickets.json" "$folder/tickets.md" "$folder/items.md" "$folder/spec.md" "$folder"/tickets/*.md; do renumber "$f"; done
           fi
         fi
+        # A run that goes on to build these items claims them as it lands them, so nobody else picks them.
+        if [ -n "$folder" ]; then
+          claim="$(git config user.name) · $(date +%F) · run $(basename "$folder")"
+          while read -r f; do
+            grep -qE "^status: (ready|idea)$" "$f" 2>/dev/null || continue
+            awk -v c="$claim" "/^status: /&&!s{s=1;print \"status: building\";print \"claim: \" c;next} {print}" "$f" > "$tmp/out"
+            cat "$tmp/out" > "$f"
+          done < "$folder/picks.txt"
+          git add -u docs/backlog
+          git diff --cached --quiet || git commit -q --no-verify -m "Backlog: claim the items of run $(basename "$folder")"
+        fi
         git checkout -q --detach "origin/$base"
         git merge --no-ff --no-edit -m "Merge $branch into $base" "$branch"
         if git push -q origin "HEAD:$base"; then break; fi

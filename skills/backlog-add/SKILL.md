@@ -9,7 +9,7 @@ disable-model-invocation: false
 You add one or more items to the backlog straight from the conversation. Use this for small, clear things. When an idea needs questions answered, a design or a spec, say so and suggest the `Idea 2 Backlog` workflow instead.
 
 ## 1. Read
-`docs/backlog/README.md` (the format; when the backlog doesn't exist yet, the format is `format.md` beside the `backlog-items` skill, and you copy it to `docs/backlog/README.md`), the existing items (their numbers, and any this overlaps or depends on), and enough code to name where the change goes.
+`docs/backlog/README.md` (the format; when the backlog doesn't exist yet, the format is `format.md` beside the `backlog-items` skill, and you copy it to `docs/backlog/README.md`), the existing items (their numbers, and any this overlaps or depends on), and enough code to name where the change goes. A `building` item is claimed by a run (neither ready nor done): leave its file and `claim` as they are.
 
 ## 2. Ask only what you must
 If the person's words leave the behaviour unclear, ask one short question. Otherwise write it. Set `status: ready` when it's clear enough to build, `idea` when it isn't, and say why in the item.

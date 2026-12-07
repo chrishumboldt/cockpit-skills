@@ -9,7 +9,7 @@ disable-model-invocation: false
 You run the Write backlog items step of a Cockpit `Idea 2 Backlog` or `Idea 2 Shipped` run. You ask nothing; the Approve items gate after you is where the user weighs the split. The format is in `format.md` beside this skill; when the project has no `docs/backlog/README.md` yet, copy `format.md` there.
 
 ## 1. Read
-`spec.md` in the run folder, the existing items in `docs/backlog/` (their numbers, and any this spec overlaps, depends on or replaces), then the code the spec touches.
+`spec.md` in the run folder, the existing items in `docs/backlog/` (their numbers, and any this spec overlaps, depends on or replaces; a `building` one is another run's, neither ready nor done, so leave its file alone), then the code the spec touches.
 
 ## 2. Split
 Slice the spec as the `to-tickets` skill does: vertical slices, each complete and checkable on its own, each one sitting of work, prefactoring first, `blockedBy` only where an item truly gates another. Every behaviour and acceptance criterion lands in some item. A small spec is one item.
@@ -37,7 +37,7 @@ Slice the spec as the `to-tickets` skill does: vertical slices, each complete an
 ```
 
 ## When the prompt asks for the run's tickets too
-In `Idea 2 Shipped` the run lands the items you wrote on the base right after the gate, then builds them. Then also write, in the run folder, what its fan-out reads, exactly as the `backlog-pick` skill describes in its step 3: `tickets/NN-<slug>.md` per item, `tickets.json` (a bare JSON array of `{ id, item, slug, title, blockedBy, file }`, never an object around it), `tickets.md`, and `picks.txt` (the items' repo paths). Write each ticket in `tickets.md` as `## 01 · 014 · <Title>`. Landing may renumber the items and rewrites only the reference forms step 3 lists, so in `tickets.md`, `tickets/*.md` and `items.md` too never write a bare item number: no item-number table column, no `(014)`. Order overlapping tickets as `backlog-pick` does: when two tickets will clearly touch the same files, the later one is `blockedBy` the earlier. Keep `spec.md` as it is. On a revision from the gate, rewrite them along with the items.
+In `Idea 2 Shipped` the run lands the items you wrote on the base right after the gate, then builds them. Then also write, in the run folder, what its fan-out reads, exactly as the `backlog-pick` skill describes in its step 4: `tickets/NN-<slug>.md` per item, `tickets.json` (a bare JSON array of `{ id, item, slug, title, blockedBy, file }`, never an object around it), `tickets.md`, and `picks.txt` (the items' repo paths). Write each ticket in `tickets.md` as `## 01 · 014 · <Title>`. Landing may renumber the items and rewrites only the reference forms step 3 lists, so in `tickets.md`, `tickets/*.md` and `items.md` too never write a bare item number: no item-number table column, no `(014)`. Order overlapping tickets as `backlog-pick` does: when two tickets will clearly touch the same files, the later one is `blockedBy` the earlier. Keep `spec.md` as it is. On a revision from the gate, rewrite them along with the items.
 
 ## 4. Back from the gate
 Request changes resumes you with the notes in `gate-items.md`: revise the items and `items.md` in place, commit again, and report again.
