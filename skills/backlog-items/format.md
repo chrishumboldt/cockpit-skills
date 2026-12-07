@@ -5,7 +5,7 @@ The backlog is everything waiting to be built in a project, one Markdown file pe
 ## Files
 
 - `docs/backlog/README.md`: this format, copied in when the backlog is first made.
-- `docs/backlog/NNN-<slug>.md`: one item. `NNN` is three digits, never reused; a new item takes the highest number plus one. The slug is the title in lowercase kebab case.
+- `docs/backlog/NNN-<slug>.md`: one item. `NNN` is at least three digits (the item after 999 is 1000), never reused; a new item takes the highest number plus one. A number is settled once it is on the base branch: until then it may be renumbered because another item took it. The slug is the title in lowercase kebab case.
 - `docs/backlog/specs/<slug>.md`: a spec from `Idea 2 Backlog`, shared by the items it split into. It ends with a `## Backlog items` list naming them.
 
 ## An item
