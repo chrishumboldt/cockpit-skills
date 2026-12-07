@@ -334,7 +334,7 @@ steps:
     on:
       PASS: end
 
-  # Reached only from Ship's Reject: the run ends without landing, so its items on the base go back to ready.
+  # Reached only from Ship's Reject: the run ends without landing, so its items on the base go back to ready (one written as idea, which Idea 2 Shipped claims too, comes back ready).
   # The same script as Merge's on_stop here, and as both in backlog-2-shipped.yaml: change all four.
   release:
     name: Release items
